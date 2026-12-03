@@ -32,7 +32,7 @@ if [[ -n "${PREV}" && "${PREV}" != "None" ]]; then
   echo "Previous tag: $PREV"
 fi
 
-if base64 --help 2>&1 | grep -q -- '-w'; then
+if base64 --help 2>&1 | grep -- '-w' >/dev/null; then
   COMPOSE_B64=$(base64 -w0 "$COMPOSE_FILE")
 else
   COMPOSE_B64=$(base64 < "$COMPOSE_FILE" | tr -d '\n')
@@ -68,7 +68,7 @@ touch agent/.env
 docker compose -f docker-compose.app.yml --env-file .env up -d --pull always
 EOF
 )
-DEPLOY_B64=$(printf '%s' "$DEPLOY_SCRIPT" | if base64 --help 2>&1 | grep -q -- '-w'; then base64 -w0; else base64 | tr -d '\n'; fi)
+DEPLOY_B64=$(printf '%s' "$DEPLOY_SCRIPT" | if base64 --help 2>&1 | grep -- '-w' >/dev/null; then base64 -w0; else base64 | tr -d '\n'; fi)
 PARAMS=$(jq -nc --arg b64 "$DEPLOY_B64" '{ commands: ["echo " + $b64 + " | base64 -d | bash"] }')
 
 # One box at a time so the ALB can keep serving the other.
